@@ -1,0 +1,4 @@
+chunk_size_chars,chunk_overlap_chars,chunks,vector_backend,hybrid_recall_at_1,hybrid_recall_at_3,hybrid_mrr,hybrid_fact_coverage,mean_retrieval_ms
+500,100,5,faiss,1.0,1.0,1.0,1.0,0.291
+1000,200,5,faiss,1.0,1.0,1.0,1.0,0.295
+1500,250,5,faiss,1.0,1.0,1.0,1.0,0.396

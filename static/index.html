@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slooze Agents — Web Search &amp; PDF RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand-wrap">
+      <span class="brand">Slooze Agents</span>
+      <span class="brand-tag">Evidence-grounded AI</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Choose an agent">
+      <span class="pill" aria-hidden="true"></span>
+      <button role="tab" id="tab-search" aria-controls="panel-search" aria-selected="true" data-tab="search">Web search</button>
+      <button role="tab" id="tab-pdf" aria-controls="panel-pdf" aria-selected="false" data-tab="pdf" tabindex="-1">PDF assistant</button>
+    </nav>
+  </header>
+
+  <main class="shell" id="app-shell">
+    <div class="workspace-col">
+      <!-- Challenge A: Web Search Agent -->
+      <section id="panel-search" role="tabpanel" aria-labelledby="tab-search">
+        <h1>Ask the web anything</h1>
+        <p class="lede">Searches live, retrieves public pages with SSRF safeguards, streams a grounded answer, and lets you verify every claim.</p>
+
+        <form id="search-form" class="askbar">
+          <input id="search-input" type="text" autocomplete="off" maxlength="500"
+                 placeholder="What are the latest specs in MacBook this year? (Press / to focus)" aria-label="Your web search question" required minlength="3">
+          <button type="submit" class="btn primary">Search</button>
+        </form>
+
+        <div class="chips" id="examples" aria-label="Example questions">
+          <button type="button" class="chip">What are the latest MacBook Pro specs this year?</button>
+          <button type="button" class="chip">What changed in the newest Python release?</button>
+          <button type="button" class="chip">Compare FastAPI and Django REST Framework for AI APIs</button>
+        </div>
+
+        <div id="search-history" class="history-bar" hidden></div>
+        <div id="search-out" aria-live="polite"></div>
+      </section>
+
+      <!-- Challenge B: PDF Assistant -->
+      <section id="panel-pdf" role="tabpanel" aria-labelledby="tab-pdf" hidden>
+        <h1>Ask a PDF</h1>
+        <p class="lede">Upload one or more PDFs, inspect persisted documents, summarize complete files, compare two PDFs, and click citations to open the real page.</p>
+
+        <label id="drop" class="drop" for="file-input" tabindex="0">
+          <input id="file-input" type="file" accept="application/pdf,.pdf" hidden>
+          <span class="drop-title">Drop a PDF here or choose a file</span>
+          <span class="drop-sub">Text-based PDFs up to 20 MB &bull; Persisted locally across restarts</span>
+        </label>
+
+        <!-- Persisted Document Library -->
+        <section id="library-section" class="library" aria-label="Uploaded documents" hidden>
+          <div class="section-head">
+            <h2>Document library</h2>
+            <div class="library-actions">
+              <button id="toggle-compare-btn" class="btn small" type="button" hidden>Compare two PDFs</button>
+              <button id="refresh-lib-btn" class="btn small" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="library-list" class="library-list"></div>
+        </section>
+
+        <!-- Two-Document Comparison Panel -->
+        <section id="compare-panel" class="compare-panel" aria-label="Compare two PDFs" hidden>
+          <div class="section-head">
+            <h2>Compare two documents</h2>
+            <button id="close-compare-btn" class="btn small" type="button">Close</button>
+          </div>
+          <form id="compare-form" class="compare-form">
+            <div class="compare-selects">
+              <label>Document A
+                <select id="compare-a" required></select>
+              </label>
+              <label>Document B
+                <select id="compare-b" required></select>
+              </label>
+            </div>
+            <div class="askbar">
+              <input id="compare-input" type="text" autocomplete="off" maxlength="1000"
+                     placeholder="e.g., Compare the methodologies and key findings of these two documents" required minlength="3">
+              <button type="submit" class="btn primary">Compare</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Active Document Bar -->
+        <div id="doc" class="doc" hidden>
+          <div class="doc-info">
+            <strong id="doc-name"></strong>
+            <span id="doc-meta"></span>
+            <div id="doc-degraded" class="degraded-banner" hidden>
+              Degraded lexical retrieval active (hashing fallback — not semantic Gemini embeddings).
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button id="open-viewer-btn" class="btn small" type="button">View PDF</button>
+            <button id="summarize-btn" class="btn primary small" type="button">Summarize document</button>
+          </div>
+        </div>
+
+        <!-- Auto-suggested PDF Questions -->
+        <div id="pdf-suggestions" class="chips" hidden></div>
+
+        <form id="ask-form" class="askbar" hidden>
+          <input id="ask-input" type="text" autocomplete="off" maxlength="1000"
+                 placeholder="Ask about this PDF, e.g., What methodology was used?" aria-label="Your question about the PDF" required minlength="3">
+          <button type="submit" class="btn primary">Ask</button>
+        </form>
+
+        <div id="pdf-out" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- Interactive PDF Viewer Pane (local PDF.js) -->
+    <aside id="pdf-viewer-pane" class="viewer-pane" aria-label="PDF Page Viewer" hidden>
+      <div class="viewer-head">
+        <div class="viewer-title-wrap">
+          <strong id="viewer-title">PDF Viewer</strong>
+          <span id="viewer-page-info" class="viewer-meta">Page 1 / 1</span>
+        </div>
+        <div class="viewer-controls">
+          <button id="viewer-prev" class="btn small" type="button" aria-label="Previous page">&lsaquo;</button>
+          <button id="viewer-next" class="btn small" type="button" aria-label="Next page">&rsaquo;</button>
+          <button id="viewer-zoom-out" class="btn small" type="button" aria-label="Zoom out">&minus;</button>
+          <button id="viewer-zoom-in" class="btn small" type="button" aria-label="Zoom in">+</button>
+          <button id="viewer-close" class="btn small" type="button" aria-label="Close PDF viewer">Close</button>
+        </div>
+      </div>
+      <div id="viewer-highlight-status" class="viewer-status" hidden></div>
+      <div id="viewer-canvas-wrap" class="viewer-canvas-wrap">
+        <div class="pdf-page-stage" id="pdf-page-stage">
+          <canvas id="pdf-canvas"></canvas>
+          <div id="pdf-text-layer" class="text-layer"></div>
+        </div>
+      </div>
+      <div id="viewer-passage-box" class="viewer-passage" hidden>
+        <div class="viewer-passage-head">Cited excerpt</div>
+        <p id="viewer-passage-text"></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span id="health">Checking setup&hellip;</span>
+    <span class="foot-hint">Shortcuts: <code>/</code> focus input &middot; <code>Ctrl+Enter</code> submit</span>
+  </footer>
+
+  <script src="/static/vendor/pdfjs/pdf.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

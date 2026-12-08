@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620" role="img" aria-label="Slooze AI Agents System Architecture Diagram">
+  <defs>
+    <style>
+      .bg { fill: #fafaf9; }
+      .card { fill: #ffffff; stroke: #d4d4d8; stroke-width: 1.5; rx: 12; }
+      .card-accent { fill: #ecfdf5; stroke: #059669; stroke-width: 1.6; rx: 12; }
+      .card-dark { fill: #18181b; stroke: #18181b; stroke-width: 1.5; rx: 12; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #18181b; }
+      .title-white { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #ffffff; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #52525b; }
+      .sub-white { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #d4d4d8; }
+      .tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 600; fill: #047857; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; fill: #18181b; }
+      .arrow { stroke: #71717a; stroke-width: 1.8; fill: none; marker-end: url(#arrowhead); }
+      .arrow-accent { stroke: #059669; stroke-width: 1.8; fill: none; marker-end: url(#arrowhead-green); }
+    </style>
+    <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#71717a" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#059669" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="980" height="620" rx="16" />
+  <text x="32" y="40" class="hdr">Slooze AI Agents — System Architecture</text>
+  <text x="32" y="60" class="sub">Unified FastAPI backend serving Challenge A (Web Search Agent), Challenge B (PDF RAG), Server-Side Verification &amp; Offline Evals</text>
+
+  <!-- Row 1: Frontend / CLI -->
+  <rect x="32" y="82" width="620" height="68" class="card" />
+  <text x="50" y="108" class="title">Editorial Light Web UI (static/index.html, style.css, app.js)</text>
+  <text x="50" y="128" class="sub">SSE Streaming &bull; 8-Stage Timeline &bull; Local PDF.js 3.11.174 Viewer &amp; Highlighting &bull; Compare &bull; Export MD</text>
+
+  <rect x="676" y="82" width="272" height="68" class="card" />
+  <text x="694" y="108" class="title">CLI &amp; OpenAPI (/docs)</text>
+  <text x="694" y="128" class="sub">python -m agent.cli &bull; Swagger UI</text>
+
+  <!-- Arrow to FastAPI -->
+  <line x1="342" y1="150" x2="342" y2="178" class="arrow-accent" />
+  <line x1="812" y1="150" x2="812" y2="178" class="arrow" />
+
+  <!-- Row 2: FastAPI Gateway -->
+  <rect x="32" y="180" width="916" height="66" class="card-dark" />
+  <text x="50" y="206" class="title-white">FastAPI Application Layer (agent/app.py &amp; agent/schemas.py)</text>
+  <text x="50" y="226" class="sub-white">X-Request-ID Middleware &bull; Process-Local Sliding-Window RateLimiter (HTTP 429) &bull; Secret-Redacting Logs &bull; /health &bull; SSE Streams</text>
+
+  <!-- Arrows to 3 columns -->
+  <line x1="190" y1="246" x2="190" y2="278" class="arrow-accent" />
+  <line x1="505" y1="246" x2="505" y2="278" class="arrow-accent" />
+  <line x1="818" y1="246" x2="818" y2="278" class="arrow-accent" />
+
+  <!-- Column 1: Challenge A -->
+  <rect x="32" y="280" width="316" height="196" class="card" />
+  <text x="50" y="304" class="tag">CHALLENGE A — WEB SEARCH AGENT</text>
+  <text x="50" y="324" class="title">agent/web_search.py &amp; web_fetcher.py</text>
+  <text x="50" y="346" class="sub">&bull; SearchRouter: DuckDuckGo (ddgs) / Tavily</text>
+  <text x="50" y="366" class="sub">&bull; Canonical URL dedup &amp; transparent ranking</text>
+  <text x="50" y="386" class="sub">&bull; SSRF guard (DNS + per-redirect validation)</text>
+  <text x="50" y="406" class="sub">&bull; Bounded self-correction (max 1 follow-up)</text>
+  <text x="50" y="426" class="sub">&bull; &lt;evidence&gt; prompt-injection boundary</text>
+  <text x="50" y="446" class="sub">&bull; Strict [S#] citation validator &amp; trace</text>
+
+  <!-- Column 2: Challenge B -->
+  <rect x="366" y="280" width="316" height="196" class="card" />
+  <text x="384" y="304" class="tag">CHALLENGE B — PDF RAG AGENT</text>
+  <text x="384" y="324" class="title">agent/pdf_rag.py, pdf_store.py, vectorstore.py</text>
+  <text x="384" y="346" class="sub">&bull; PyPDF extraction + filename sanitization</text>
+  <text x="384" y="366" class="sub">&bull; Sentence-aware overlapping chunks (P#-C#)</text>
+  <text x="384" y="386" class="sub">&bull; Gemini embeddings (gemini-embedding-001)</text>
+  <text x="384" y="406" class="sub">&bull; Persistent FAISS IndexFlatIP + SQLite FTS5</text>
+  <text x="384" y="426" class="sub">&bull; Hybrid Reciprocal Rank Fusion (RRF, k=60)</text>
+  <text x="384" y="446" class="sub">&bull; Full hierarchical summary &amp; 2-PDF compare</text>
+
+  <!-- Column 3: Verification & Evals -->
+  <rect x="700" y="280" width="248" height="196" class="card-accent" />
+  <text x="718" y="304" class="tag">VERIFICATION &amp; EVALS</text>
+  <text x="718" y="324" class="title">agent/evidence_check.py</text>
+  <text x="718" y="346" class="sub">&bull; Server-side VerificationStore</text>
+  <text x="718" y="366" class="sub">&bull; Opaque answer_id + TTL purge</text>
+  <text x="718" y="386" class="sub">&bull; Claim check + quote matching</text>
+  <line x1="718" y1="402" x2="930" y2="402" stroke="#a7f3d0" stroke-width="1" />
+  <text x="718" y="422" class="title">evals/ &amp; GitHub CI</text>
+  <text x="718" y="442" class="sub">&bull; Recall@K, MRR, Chunk-Size</text>
+  <text x="718" y="460" class="sub">&bull; Verification F1 &amp; pytest CI</text>
+
+  <!-- Arrows to LLM Layer -->
+  <line x1="190" y1="476" x2="190" y2="510" class="arrow" />
+  <line x1="505" y1="476" x2="505" y2="510" class="arrow" />
+  <line x1="818" y1="476" x2="818" y2="510" class="arrow" />
+
+  <!-- Row 4: LLM Provider Layer -->
+  <rect x="32" y="512" width="916" height="76" class="card" />
+  <text x="50" y="538" class="title">Unified LLM Abstraction (agent/llm.py) — Backend Keys Only</text>
+  <text x="50" y="558" class="sub">Primary: Google Gemini API (gemini-3.5-flash-lite, generateContent &amp; streamGenerateContent?alt=sse)</text>
+  <text x="50" y="576" class="sub">Automatic Fallback: Groq Cloud API (llama-3.3-70b-versatile, OpenAI-compatible chat/completions) &bull; Retries &amp; Backoff</text>
+</svg>

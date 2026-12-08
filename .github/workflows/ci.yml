@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Compile Python modules
+        run: python -m compileall -q agent tests evals
+
+      - name: Run offline pytest suite (including FAISS)
+        run: python -m pytest -q
+
+      - name: Validate frontend JavaScript syntax
+        run: node --check static/app.js
+
+      - name: Run offline evaluation benchmark
+        run: python -m evals.scripts.run_evals --mode offline
+
+      - name: Check git whitespace hygiene
+        run: git diff --check

@@ -1,0 +1,23 @@
+{
+  "dataset_name": "slooze_pdf_rag_benchmark_v1",
+  "description": "Deterministic 5-page synthetic enterprise AI engineering report with exact numbers, technical IDs, names, dates, abbreviations, conceptual sections, and unanswerable questions.",
+  "pages": [
+    "Executive Overview\nProject Atlas (Protocol ID SLZ-409) evaluated automated document triage across four regional operations centers between January 2026 and September 2026. The program was led by Dr. Elena Vance and aimed to cut manual review latency without sacrificing audit accuracy.",
+    "Methodology and Retrieval Stack\nThe engineering team combined dense vector search with SQLite FTS5 BM25 keyword indexing using Reciprocal Rank Fusion (RRF-BM25, k=60). Documents were segmented into overlapping sentence-aware windows preserving 1-based page numbers. Evaluation ran on 480 anonymized customer support tickets.",
+    "Quantitative Results\nMedian triage latency dropped from 14.2 minutes to 3.8 minutes, a 73.2 percent reduction. Recall at top 3 reached 0.91 across exact identifier queries and 0.87 on conceptual queries. Final sign-off occurred on 2026-09-14 after a 14-day shadow deployment.",
+    "Cost and Infrastructure Notes\nMonthly inference spend averaged $412 USD using tiered cloud routing with automatic fallback during peak traffic bursts. Persistent FAISS FlatIP indexes consumed 64 MB of disk storage for 12,000 chunks, enabling sub-5ms local vector lookup.",
+    "Limitations and Future Work\nScanned legacy invoices without embedded text layers were rejected by the pipeline because optical character recognition was out of scope. Future milestones include multilingual tokenization improvements and automated drift monitoring."
+  ],
+  "questions": [
+    {"id": "Q1", "category": "technical_id", "question": "What is the protocol ID for Project Atlas?", "expected_pages": [1], "expected_facts": ["SLZ-409"], "answerable": true},
+    {"id": "Q2", "category": "name", "question": "Who led the Project Atlas evaluation program?", "expected_pages": [1], "expected_facts": ["Dr. Elena Vance"], "answerable": true},
+    {"id": "Q3", "category": "abbreviation", "question": "How did the team combine dense vector search with keyword indexing?", "expected_pages": [2], "expected_facts": ["RRF-BM25", "Reciprocal Rank Fusion"], "answerable": true},
+    {"id": "Q4", "category": "exact_number", "question": "How many anonymized customer support tickets were used in the evaluation?", "expected_pages": [2], "expected_facts": ["480"], "answerable": true},
+    {"id": "Q5", "category": "exact_number", "question": "By what percentage did median triage latency drop?", "expected_pages": [3], "expected_facts": ["73.2"], "answerable": true},
+    {"id": "Q6", "category": "date", "question": "On what date did final sign-off occur?", "expected_pages": [3], "expected_facts": ["2026-09-14"], "answerable": true},
+    {"id": "Q7", "category": "exact_number", "question": "What was the average monthly inference spend and FAISS disk footprint?", "expected_pages": [4], "expected_facts": ["412", "64 MB"], "answerable": true},
+    {"id": "Q8", "category": "conceptual", "question": "Why were scanned legacy invoices rejected by the pipeline?", "expected_pages": [5], "expected_facts": ["optical character recognition", "out of scope"], "answerable": true},
+    {"id": "Q9", "category": "unanswerable", "question": "What was the quarterly dividend payout to shareholders in Q4 2025?", "expected_pages": [], "expected_facts": [], "answerable": false},
+    {"id": "Q10", "category": "unanswerable", "question": "Which submarine cable operator provided transatlantic fiber connectivity?", "expected_pages": [], "expected_facts": [], "answerable": false}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "dataset_name": "slooze_verification_benchmark_v1",
+  "description": "Manually labelled ground-truth claim verification cases testing SUPPORTED, WEAKLY_SUPPORTED, NOT_FOUND, invalid citation stripping, and unverified quote downgrading.",
+  "cases": [
+    {
+      "id": "V1",
+      "evidence": [{"source_id": "S1", "text": "Median triage latency dropped from 14.2 minutes to 3.8 minutes, a 73.2 percent reduction."}],
+      "llm_json": [{"claim": "Median triage latency dropped by 73.2 percent.", "status": "SUPPORTED", "explanation": "Stated directly in S1.", "source_ids": ["S1"], "quote": "Median triage latency dropped from 14.2 minutes to 3.8 minutes, a 73.2 percent reduction."}],
+      "expected_status": "SUPPORTED"
+    },
+    {
+      "id": "V2",
+      "evidence": [{"source_id": "S1", "text": "Project Atlas was led by Dr. Elena Vance across four regional operations centers."}],
+      "llm_json": [{"claim": "Dr. Elena Vance led Project Atlas across four regional centers.", "status": "SUPPORTED", "explanation": "Direct match.", "source_ids": ["S1"], "quote": "Project Atlas was led by Dr. Elena Vance across four regional operations centers"}],
+      "expected_status": "SUPPORTED"
+    },
+    {
+      "id": "V3",
+      "evidence": [{"source_id": "S1", "text": "Monthly inference spend averaged $412 USD during peak traffic."}],
+      "llm_json": [{"claim": "Monthly inference spend averaged $412 USD.", "status": "SUPPORTED", "explanation": "Quote fabricated by LLM.", "source_ids": ["S1"], "quote": "Annual cloud spending reached five thousand dollars in total"}],
+      "expected_status": "WEAKLY_SUPPORTED"
+    },
+    {
+      "id": "V4",
+      "evidence": [{"source_id": "S1", "text": "Persistent FAISS indexes used 64 MB of disk storage."}],
+      "llm_json": [{"claim": "FAISS storage was low enough for a laptop.", "status": "WEAKLY_SUPPORTED", "explanation": "64 MB implies laptop-friendly size indirectly.", "source_ids": ["S1"], "quote": "Persistent FAISS indexes used 64 MB of disk storage."}],
+      "expected_status": "WEAKLY_SUPPORTED"
+    },
+    {
+      "id": "V5",
+      "evidence": [{"source_id": "S1", "text": "Evaluation ran on 480 anonymized customer support tickets."}],
+      "llm_json": [{"claim": "The evaluation included 10,000 enterprise customers.", "status": "NOT_FOUND", "explanation": "Only 480 tickets mentioned.", "source_ids": [], "quote": ""}],
+      "expected_status": "NOT_FOUND"
+    },
+    {
+      "id": "V6",
+      "evidence": [{"source_id": "S1", "text": "Final sign-off occurred on 2026-09-14."}],
+      "llm_json": [{"claim": "Sign-off occurred on 2026-09-14.", "status": "SUPPORTED", "explanation": "Cited invalid S99 only.", "source_ids": ["S99"], "quote": "Final sign-off occurred on 2026-09-14."}],
+      "expected_status": "NOT_FOUND"
+    },
+    {
+      "id": "V7",
+      "evidence": [{"source_id": "P2-C1", "text": "The team combined dense vector search with SQLite FTS5 BM25 using Reciprocal Rank Fusion."}],
+      "llm_json": [{"claim": "Dense vector search was combined with SQLite FTS5 BM25 via Reciprocal Rank Fusion.", "status": "SUPPORTED", "explanation": "Directly in P2-C1.", "source_ids": ["P2-C1"], "quote": "combined dense vector search with SQLite FTS5 BM25 using Reciprocal Rank Fusion"}],
+      "expected_status": "SUPPORTED"
+    },
+    {
+      "id": "V8",
+      "evidence": [{"source_id": "P5-C4", "text": "Scanned legacy invoices were rejected because OCR was out of scope."}],
+      "llm_json": [{"claim": "The system uses Tesseract OCR for scanned invoices.", "status": "NOT_FOUND", "explanation": "Contradicted / not supported by P5-C4.", "source_ids": [], "quote": ""}],
+      "expected_status": "NOT_FOUND"
+    },
+    {
+      "id": "V9",
+      "evidence": [{"source_id": "S1", "text": "Source 1 states battery life is 18 hours."}, {"source_id": "S2", "text": "Source 2 states battery life is 22 hours."}],
+      "llm_json": [{"claim": "Battery life is reported as 18 to 22 hours across conflicting sources.", "status": "WEAKLY_SUPPORTED", "explanation": "Sources disagree on exact figure.", "source_ids": ["S1", "S2"], "quote": "Source 1 states battery life is 18 hours."}],
+      "expected_status": "WEAKLY_SUPPORTED"
+    }
+  ]
+}

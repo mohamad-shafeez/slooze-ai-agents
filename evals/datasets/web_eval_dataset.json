@@ -1,0 +1,38 @@
+{
+  "dataset_name": "slooze_web_search_benchmark_v1",
+  "description": "Reproducible offline web search snapshots for citation validation, self-correction, and source grounding evaluation.",
+  "cases": [
+    {
+      "id": "W1",
+      "query": "What are the key features of FastAPI?",
+      "sources": [
+        {"title": "FastAPI Official Docs", "url": "https://fastapi.tiangolo.com/", "snippet": "FastAPI is a modern, fast web framework for building APIs with Python based on standard Python type hints.", "content": "FastAPI is a modern, high-performance Python web framework built on Starlette and Pydantic with automatic OpenAPI/Swagger documentation.", "published_date": "2026-10-01"},
+        {"title": "PyPI FastAPI", "url": "https://pypi.org/project/fastapi/", "snippet": "FastAPI framework, high performance, easy to learn, fast to code.", "content": "FastAPI supports async endpoints, dependency injection, and Pydantic validation.", "published_date": "2026-12-05"}
+      ],
+      "scripted_answer": "FastAPI is a Python web framework built on Starlette and Pydantic that provides automatic OpenAPI documentation [S1] and dependency injection [S2].",
+      "expected_valid_citations": ["S1", "S2"],
+      "expected_invalid_citations": []
+    },
+    {
+      "id": "W2",
+      "query": "Compare FAISS IndexFlatIP with approximate indexes",
+      "sources": [
+        {"title": "FAISS Wiki", "url": "https://github.com/facebookresearch/faiss/wiki/Faiss-indexes", "snippet": "IndexFlatIP performs exact inner product search.", "content": "IndexFlatIP computes exact inner product similarity without quantization loss; on L2-normalized vectors it equals exact cosine similarity.", "published_date": null}
+      ],
+      "scripted_answer": "IndexFlatIP computes exact cosine similarity on L2-normalized vectors [S1], and IndexHNSW is faster on billions of vectors [S99].",
+      "expected_valid_citations": ["S1"],
+      "expected_invalid_citations": ["[S99]"]
+    },
+    {
+      "id": "W3",
+      "query": "What is the exact price of WidgetZ in Antarctica?",
+      "sources": [
+        {"title": "General Store", "url": "https://example.com/store", "snippet": "We sell electronics in North America.", "content": "Our catalog ships only within North America.", "published_date": "2026-08-10"}
+      ],
+      "scripted_answer": "Insufficient evidence in the retrieved sources to answer this question. The retrieved source only covers North America [S1].",
+      "expected_valid_citations": ["S1"],
+      "expected_invalid_citations": [],
+      "expect_insufficient": true
+    }
+  ]
+}
