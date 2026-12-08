@@ -177,6 +177,33 @@ def _sse(event: str, payload: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
+def _stream_with_keepalive(gen_factory, interval: float = 4.0):
+    import queue
+    import threading
+
+    q: queue.Queue = queue.Queue()
+    sentinel = object()
+
+    def _worker():
+        try:
+            for chunk in gen_factory():
+                q.put(chunk)
+        finally:
+            q.put(sentinel)
+
+    threading.Thread(target=_worker, daemon=True).start()
+    yield ": connected\n\n"
+    while True:
+        try:
+            item = q.get(timeout=interval)
+        except queue.Empty:
+            yield ": keepalive\n\n"
+            continue
+        if item is sentinel:
+            break
+        yield item
+
+
 # -- system routes ---------------------------------------------------------------------
 @app.get("/health", response_model=s.Health, tags=["system"])
 def health(llm: LLMClient = Depends(get_llm)):
@@ -270,7 +297,7 @@ def search_stream(req: s.SearchRequest, agent: WebSearchAgent = Depends(get_sear
             yield _sse("error", {"detail": redact_secrets(str(exc)), "partial": False})
 
     return StreamingResponse(
-        gen(),
+        _stream_with_keepalive(gen),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
@@ -412,7 +439,7 @@ def ask_stream(req: s.AskRequest, agent: PDFAgent = Depends(get_pdf_agent)):
             yield _sse("error", {"detail": redact_secrets(str(exc)), "partial": False})
 
     return StreamingResponse(
-        gen(),
+        _stream_with_keepalive(gen),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

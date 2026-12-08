@@ -417,7 +417,8 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(results, indent=2), encoding="utf-8"
         )
         with (RESULTS_DIR / "chunk_size_comparison.csv").open("w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(results["chunk_size_comparison_chars"][0].keys()))
+            writer = csv.DictWriter(fh, fieldnames=list(results["chunk_size_comparison_chars"][0].keys()), lineterminator="
+")
             writer.writeheader()
             writer.writerows(results["chunk_size_comparison_chars"])
         write_summary_md(results, RESULTS_DIR / "SUMMARY.md")
